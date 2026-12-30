@@ -62,3 +62,9 @@ footer{background:var(--foot);color:#f4ebe7;font-size:15px}footer .cols{margin-b
 @media(max-width:860px){.hero .in{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:640px){.item{grid-template-columns:minmax(0,1fr);gap:6px}.row{grid-template-columns:minmax(0,7.6em) minmax(0,1fr) 4.4em;font-size:14px}.brand span{display:block;margin:0}table{font-size:14px}.wide-only{display:none}th,td{padding-right:8px}}
 @media print{header.top,footer,.chips,.btn{display:none}}
+#who{display:flex;gap:0 14px;align-items:center;font-weight:600}#who a{padding:10px 0;text-decoration:none}#who a:hover{text-decoration:underline}
+button.plain{background:none;color:var(--ink);border:1px solid var(--mute)}
+#who button{min-height:40px;padding:6px 12px}
+.welcome{background:var(--foot);color:#f4ebe7;padding:10px max(5vw,16px)}.welcome .in{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}.welcome button{border-color:#cbbeb9;color:inherit}
+.login{max-width:440px;margin:auto}.login h1{font-size:36px;margin-bottom:20px}.login label{margin-bottom:16px}.login button{width:100%}.login .or{margin:22px 0 12px;font-size:15px}
+.err{font-weight:600;margin:0 0 12px}.err:empty{display:none}

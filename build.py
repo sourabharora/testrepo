@@ -55,6 +55,7 @@ META = {'index': (f'{C["name"]}: {C["tagline"]}', 'Commodity prices, trade and c
  'insights': ('Analysis', 'Articles on macroeconomics, trade, cost of production, price forecasting and negotiation for procurement teams.'),
  'prices': ('Input prices and forecasts', 'Prices for 19 commodities with World Bank forecasts to 2028.'),
  'tools': ('Negotiation tools', 'Price-rise checker, index clause calculator and landed cost comparison.'),
+ 'login': ('Log in', 'Log in or browse as a guest.'),
  'about': (f'About {C["name"]}', 'Procurement and supply chain specialist, formerly Vice President at Aranca.'),
  'contact': ('Contact', 'Get in touch.'), 'methodology': ('How the analysis is done', 'Data sources, cost models, forecasts and corrections.'),
  'privacy': ('Privacy', 'What this site does and does not collect.'), 'terms': ('Terms and disclaimer', 'Terms of use and disclaimer.')}
@@ -74,7 +75,8 @@ for a in arts:
 NAV = [('insights', 'Analysis'), ('prices', 'Prices'), ('tools', 'Tools'), ('about', 'About'), ('contact', 'Contact')]
 def header(cur=''):
     return (f'<a class="skip" href="#main">Skip to content</a><header class="top"><div class="in"><a class="brand" href="index.html">{esc(C["name"])}<span>{esc(C["tagline"])}</span></a><nav aria-label="Main">'
-            + ''.join(f'<a href="{k}.html"{" aria-current=page" if k == cur else ""}>{t}</a>' for k, t in NAV) + '</nav></div></header>')
+            + ''.join(f'<a href="{k}.html"{" aria-current=page" if k == cur else ""}>{t}</a>' for k, t in NAV) + '</nav><div id="who"><a href="login.html">Log in</a></div></div></header>'
+            '<div class="welcome" hidden><div class="in"><span>Welcome. How would you like to continue?</span><a class="btn" href="login.html">Log in</a><button class="plain" data-guest>Browse as guest</button></div></div>')
 FOOT = (f'<footer class="band"><div class="in"><div class="cols"><div><h3>{esc(C["name"])}</h3><p>{esc(C["tagline"])}</p></div>'
   '<div><h3>Read</h3><a href="insights.html">Analysis</a><a href="prices.html">Prices and forecasts</a><a href="tools.html">Negotiation tools</a></div>'
   '<div><h3>About</h3><a href="about.html">About Vipul</a><a href="methodology.html">Methodology</a><a href="contact.html">Contact</a></div>'
@@ -91,11 +93,11 @@ for k, (t, d, b) in pages.items():
     a = next((a for a in arts if a['slug'] == k), None)
     head = f'<title>{esc(t)}{"" if k == "index" else " | "+esc(C["name"])}</title><meta name="description" content="{esc(d)}"><meta property="og:title" content="{esc(t)}"><meta property="og:description" content="{esc(d)}"><meta property="og:type" content="{"article" if a else "website"}">'
     if dom: head += f'<link rel="canonical" href="{dom}/{"" if k == "index" else k+".html"}">'
-    if a and a['status'] != 'published': head += '<meta name="robots" content="noindex">'
+    if k == 'login' or (a and a['status'] != 'published'): head += '<meta name="robots" content="noindex">'
     if a: head += '<script type="application/ld+json">' + json.dumps({'@context': 'https://schema.org', '@type': 'Article', 'headline': t, 'description': d, 'datePublished': a['date'], 'author': {'@type': 'Person', 'name': C['name']}}).replace('<', '\\u003c') + '</script>'
-    (OUT/f'{k}.html').write_text(f'{BASE}{head}{ICON}{FONTS}<link rel="stylesheet" href="style.css"></head><body>{header("insights" if a else k)}<main id="main">{b}</main>{FOOT}<script src="data.js"></script><script src="site.js"></script></body></html>', 'utf8')
+    (OUT/f'{k}.html').write_text(f'{BASE}{head}{ICON}{FONTS}<link rel="stylesheet" href="style.css"></head><body>{header("insights" if a else k)}<main id="main">{b}</main>{FOOT}<script src="data.js"></script><script src="site.js"></script><script src="auth.js"></script></body></html>', 'utf8')
 if dom:
-    live = [k for k in pages if not any(a['slug'] == k and a['status'] != 'published' for a in arts)]
+    live = [k for k in pages if k != 'login' and not any(a['slug'] == k and a['status'] != 'published' for a in arts)]
     (OUT/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{dom}/{"" if k == "index" else k+".html"}</loc></url>' for k in live) + '</urlset>', 'utf8')
     (OUT/'feed.xml').write_text(f'<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>{esc(C["name"])}</title><link>{dom}</link><description>{esc(C["tagline"])}</description>' + ''.join(f'<item><title>{esc(a["title"])}</title><link>{dom}/{a["slug"]}.html</link><guid>{dom}/{a["slug"]}.html</guid><description>{esc(a["summary"])}</description></item>' for a in arts if a['status'] == 'published') + '</channel></rss>', 'utf8')
 
@@ -104,6 +106,6 @@ views = ''.join(f'<div class="view" id="v-{k}" data-n="{k}"{"" if k == "index" e
 doc = header() + f'<main id="main">{views}</main>' + FOOT
 doc = re.sub(r'href="([\w-]+)\.html"', lambda m: f'href="#{m[1]}"', doc)
 route = """<script>{const go=()=>{const n=location.hash.slice(1);if(n=='main')return;const v=document.getElementById('v-'+n)||document.getElementById('v-index');document.querySelectorAll('.view').forEach(x=>x.hidden=x!=v);document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')=='#'+v.dataset.n?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0)};addEventListener('hashchange',go);go()}</script>"""
-search = '<meta name="claude:search" content="A personal website for a procurement and supply chain specialist. Visitors read analysis on commodity prices, trade, cost of production, forecasting and negotiation, browse a price table, and use calculators for price rises, index clauses and landed cost. Copper-pink and white with blue charts; a blog and portfolio site.">'
-(R/'preview/index.html').write_text(f'{BASE}<title>{esc(C["name"])} website</title>{search}{FONTS}<style>{read("assets/style.css")}</style></head><body>{doc}<script>{read("assets/data.js")}</script><script>{read("assets/site.js")}</script>{route}</body></html>', 'utf8')
+search = '<meta name="claude:search" content="A personal website for a procurement and supply chain specialist. Visitors read analysis on commodity prices, trade, cost of production, forecasting and negotiation, browse a price table, and use calculators for price rises, index clauses and landed cost. A demo login shows a greeting; guests can read everything. Copper-pink and white with blue charts; a blog and portfolio site.">'
+(R/'preview/index.html').write_text(f'{BASE}<title>{esc(C["name"])} website</title>{search}{FONTS}<style>{read("assets/style.css")}</style></head><body>{doc}<script>{read("assets/data.js")}</script><script>{read("assets/site.js")}</script><script>{read("assets/auth.js")}</script>{route}</body></html>', 'utf8')
 print(len(pages), 'pages built;', sum(a['status'] != 'published' for a in arts), 'articles still marked draft')
